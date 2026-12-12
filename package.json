@@ -1,0 +1,14 @@
+{
+  "name": "cicd-exercices",
+  "version": "1.0.0",
+  "description": "Exercices CI/CD GitHub Actions - ESGI",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "build": "node scripts/build.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -1,0 +1,57 @@
+name: Exercice 2 - Produire un artefact
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Recuperer le code
+        uses: actions/checkout@v7
+
+      - name: Installer Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24.18.0
+
+      - name: Installer les dependances
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Verifier le build
+        run: |
+          if [ ! -f dist/index.js ]; then
+            echo "::error file=scripts/build.js::Le build n'a pas produit dist/index.js"
+            exit 1
+          fi
+          echo "dist/index.js present"
+
+      - name: Sauvegarder dist/
+        uses: actions/upload-artifact@v7
+        with:
+          name: build
+          path: dist/
+
+      - name: Resume du build
+        if: always()
+        run: |
+          echo "## Resume du build" >> $GITHUB_STEP_SUMMARY
+          echo "| Info | Valeur |" >> $GITHUB_STEP_SUMMARY
+          echo "|---|---|" >> $GITHUB_STEP_SUMMARY
+          echo "| Statut | ${{ job.status }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| Branche | ${{ github.ref_name }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| Commit | ${{ github.sha }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| Lance par | ${{ github.actor }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| Date | $(date -u '+%Y-%m-%d %H:%M:%S UTC') |" >> $GITHUB_STEP_SUMMARY
+          echo "| Node | $(node -v) |" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "### Fichiers produits" >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+          ls -la dist/ >> $GITHUB_STEP_SUMMARY 2>&1 || echo "dist/ absent" >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
